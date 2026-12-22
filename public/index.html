@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天盛芯 工厂测试记录系统</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">天盛芯 工厂测试记录系统</div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="test">测试台</button>
+    <button class="tab" data-tab="manage">数据管理</button>
+    <button class="tab" data-tab="query">查询统计</button>
+    <button class="tab" data-tab="settings">设置</button>
+  </nav>
+  <div class="status" id="connStatus">未连接</div>
+</header>
+
+<main>
+  <!-- ============ 测试台 ============ -->
+  <section id="tab-test" class="pane active">
+    <div class="row">
+      <label>产品型号：
+        <select id="productSelect"></select>
+      </label>
+      <label>设备ID：<input id="deviceId" placeholder="如 DEV-01" style="width:120px"></label>
+      <button id="refreshItems" class="btn sm">刷新测试项</button>
+      <span class="hint" id="itemHint"></span>
+    </div>
+
+    <div class="scan-row">
+      <input id="snInput" placeholder="扫描产品二维码 / 输入 SN，回车确认" autocomplete="off">
+      <button id="clearSn" class="btn sm">清空</button>
+      <span class="pill" id="snPill">未扫码</span>
+    </div>
+
+    <div class="serial-row">
+      <button id="connectSerial" class="btn">连接串口设备</button>
+      <label>波特率：
+        <select id="baudRate">
+          <option>9600</option><option selected>115200</option><option>57600</option><option>38400</option><option>19200</option><option>4800</option>
+        </select>
+      </label>
+      <button id="disconnectSerial" class="btn sm" disabled>断开</button>
+      <span class="hint">串口原始数据（用于调试解析）：</span>
+      <pre id="serialRaw" class="raw"></pre>
+    </div>
+
+    <table class="test-table" id="testTable">
+      <thead><tr><th>测试项目</th><th>采集方式</th><th>规格</th><th>实测值</th><th>结果</th><th>操作</th></tr></thead>
+      <tbody id="testBody"></tbody>
+    </table>
+
+    <div class="row">
+      <button id="submitRecord" class="btn primary">保存记录并进入下一个</button>
+      <button id="resetForm" class="btn sm">重置本表</button>
+      <span class="hint" id="submitHint"></span>
+    </div>
+  </section>
+
+  <!-- ============ 数据管理 ============ -->
+  <section id="tab-manage" class="pane">
+    <div class="grid2">
+      <div class="card">
+        <h3>产品型号</h3>
+        <div class="row"><input id="newProduct" placeholder="新型号名"><button id="addProduct" class="btn sm">添加</button></div>
+        <ul id="productList" class="list"></ul>
+      </div>
+      <div class="card">
+        <h3>测试项目</h3>
+        <div class="row">
+          <input id="newItem" placeholder="项目名">
+          <input id="newItemUnit" placeholder="单位(可选)" style="width:90px">
+          <select id="newItemMode" title="采集方式">
+            <option value="serial">串口</option><option value="scan">扫码</option><option value="keyboard">按键</option><option value="manual">手填</option>
+          </select>
+          <button id="addItem" class="btn sm">添加</button>
+        </div>
+        <ul id="itemList" class="list"></ul>
+      </div>
+    </div>
+    <div class="card">
+      <h3>为产品选择测试项目</h3>
+      <div class="row">
+        <label>产品：<select id="cfgProduct"></select></label>
+        <span class="hint">勾选该产品需要测试的项目（顺序即测试顺序）</span>
+      </div>
+      <div id="cfgItems" class="checklist"></div>
+      <button id="saveCfg" class="btn sm primary">保存配置</button>
+    </div>
+  </section>
+
+  <!-- ============ 查询统计 ============ -->
+  <section id="tab-query" class="pane">
+    <div class="row wrap">
+      <label>从：<input type="date" id="qFrom"></label>
+      <label>到：<input type="date" id="qTo"></label>
+      <label>产品：<select id="qProduct"><option value="">全部</option></select></label>
+      <label>测试项：<select id="qItem"><option value="">全部</option></select></label>
+      <label>结果：<select id="qResult"><option value="">全部</option><option>PASS</option><option>FAIL</option></select></label>
+      <label>SN：<input id="qSn" placeholder="模糊匹配" style="width:120px"></label>
+      <button id="qSearch" class="btn sm primary">查询</button>
+      <button id="qExport" class="btn sm">导出 CSV</button>
+      <label>显示：<select id="qView"><option value="flat">平铺（按记录）</option><option value="group">按产品分组</option></select></label>
+    </div>
+    <div class="summary" id="qSummary"></div>
+    <table class="data-table">
+      <thead><tr><th>时间</th><th>产品</th><th>SN</th><th>设备ID</th><th>来源</th><th>结果</th><th>明细</th></tr></thead>
+      <tbody id="qBody"></tbody>
+    </table>
+    <div class="pager" id="qPager"></div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section id="tab-settings" class="pane">
+    <div class="card">
+      <h3>连接设置</h3>
+      <div class="row"><label>API 地址：<input id="setApi" style="width:300px" placeholder="https://xxx.traesite.cn"></label></div>
+      <div class="row"><label>访问口令：<input id="setToken" type="password" style="width:300px" placeholder="线上需填写"></label></div>
+      <div class="row"><button id="saveSettings" class="btn sm primary">保存</button><span class="hint" id="setHint"></span></div>
+    </div>
+    <div class="card">
+      <h3>本地备份（上传成功后保留一份到本地文件夹）</h3>
+      <div class="row"><button id="pickBackupDir" class="btn">选择备份文件夹</button><span class="pill" id="backupDirStatus">未选择</span></div>
+      <div class="hint">需 Chrome/Edge。选择后，每次上传成功会把记录追加写入该文件夹下 records_YYYY-MM-DD.jsonl（上传成功后不删除，长期保留）。</div>
+    </div>
+    <div class="card">
+      <h3>解析规则（串口数据格式，无样例时用默认规则）</h3>
+      <div class="hint">默认按文本行解析，支持 key=value 或 key:value；可用「测试项名=值」匹配。等你提供真实样例后可精确适配。</div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

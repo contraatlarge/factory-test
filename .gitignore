@@ -1,0 +1,38 @@
+# ===== 依赖 =====
+node_modules/
+
+# ===== 构建产物（build.sh 生成，部署时由平台重建，不入库）=====
+dist/
+
+# ===== 本地数据文件（DATA_FILE 默认在系统临时目录；若指定到项目目录需排除）=====
+*-data.json
+*data.json
+*.json.tmp
+*.tmp
+
+# ===== 环境变量 / 密钥（含 DATABASE_URL、AUTH_TOKEN，绝不能入库）=====
+.env
+.env.local
+.env.*.local
+
+# ===== 日志 =====
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 编辑器 / IDE 个人配置 =====
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# ===== 测试覆盖率 =====
+coverage/
+.nyc_output/
